@@ -246,3 +246,8 @@ rep("""  octx.drawImage(scr,0,0,W*2,H*2);
   if(!scanlines) return;
   octx.globalCompositeOperation='lighter'; octx.globalAlpha=0.28; octx.filter='blur(3px)'; octx.drawImage(HB?out:scr,0,0,W*2,H*2);""")
 open(OUT,'w').write(s); print('part10 ok')
+# ---- part 11: the bike leans only when the rider steers, not ahead of a bend (Steve)
+s=open(OUT).read()
+rep("G.yaw=lerp(G.yaw||0,(G.state==='play'?G.steer*1.6:0)+clamp(pSeg.curve*G.speed/maxSpeed*0.55,-2.2,2.2),0.12);",
+    "G.yaw=lerp(G.yaw||0,(G.state==='play'?G.steer*2.6*(0.35+0.65*Math.min(1,G.speed/maxSpeed)):0)+clamp(pSeg.curve*G.speed/maxSpeed*0.1,-0.45,0.45),0.12);")
+open(OUT,'w').write(s); print('part11 ok')

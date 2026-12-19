@@ -1123,7 +1123,7 @@ function renderWorld(G){
     // the world is rotated later, at full output resolution with crisp (nearest) pixels; the car and HUD are drawn level on top
     G.tiltOn=Math.abs(G.tilt)>0.0015; if(G.tiltOn){ const tg=TILTC.getContext('2d'); tg.clearRect(0,0,W,H); tg.drawImage(scr,0,0); ctx.clearRect(0,0,W,H); } }
   // player
-  G.yaw=lerp(G.yaw||0,(G.state==='play'?G.steer*1.6:0)+clamp(pSeg.curve*G.speed/maxSpeed*0.55,-2.2,2.2),0.12);
+  G.yaw=lerp(G.yaw||0,(G.state==='play'?G.steer*2.6*(0.35+0.65*Math.min(1,G.speed/maxSpeed)):0)+clamp(pSeg.curve*G.speed/maxSpeed*0.1,-0.45,0.45),0.12);
   if(G.fixedYaw!=null) G.yaw=G.fixedYaw;
   G.wrot=((G.wrot||0)+(G.state==='play'||G.state==='goal'||G.demo?G.speed:0)/maxSpeed*0.28+(G.spin>0?0.3:0))%1; const lampsUp=night>0.3, wh=G.wheelie||0, img=wh>0.08?BIKEWH[clamp(Math.round(wh*4)-1,0,3)][clamp(Math.round(G.yaw/1.2),-2,2)+2]:(lampsUp?TR7PW:TR7W)[Math.floor(G.wrot*3)%3][clamp(Math.round(G.yaw),-3,3)+3]; const bounce=(Math.abs(G.x)>1&&G.speed>500)?Math.round(Math.random()*(CUR.key==='scrambler'?1:2)*PX):0;
   const shake=G.crash>0?Math.round(Math.sin(G.crash*60)*4):0;
