@@ -251,3 +251,9 @@ s=open(OUT).read()
 rep("G.yaw=lerp(G.yaw||0,(G.state==='play'?G.steer*1.6:0)+clamp(pSeg.curve*G.speed/maxSpeed*0.55,-2.2,2.2),0.12);",
     "G.yaw=lerp(G.yaw||0,(G.state==='play'?G.steer*2.6*(0.35+0.65*Math.min(1,G.speed/maxSpeed)):0)+clamp(pSeg.curve*G.speed/maxSpeed*0.1,-0.45,0.45),0.12);")
 open(OUT,'w').write(s); print('part11 ok')
+# ---- part 12: over hill crests the horizon drops and the sky picture left a gap at the top (old HUD pixels showed through with tilt on): fill it with the sky's top row
+s=open(OUT).read()
+# same fix as Wedge Runner: paint the stage's top sky colour first
+rep("function drawBackground(offset,horizon){ const s=segOf(G.pos+playerZ); drawBG1(s.bi,offset,horizon);",
+    "function drawBackground(offset,horizon){ const s=segOf(G.pos+playerZ);\n  // the sky picture is H tall and hangs from the horizon; over a crest the horizon drops below mid-screen, so paint the top colour first\n  // (otherwise the top strip keeps the last frame: with horizon tilt on it showed black with a ghost of the TIME digits)\n  R(ctx,0,0,W,H,STAGES[s.bi].th.sky[0]); drawBG1(s.bi,offset,horizon);")
+open(OUT,'w').write(s); print('part12 ok')

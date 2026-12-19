@@ -1044,7 +1044,10 @@ function buildBG(i){ const T=STAGES[i].th; const BG=BGS[i]={};
   BG.far=ridge(4+i*17,(T.far[2]==='peaks'?52:T.far[2]==='volcano'?70:T.far[2]==='city'?40:30)*PX,1280,T.far[0],T.far[1],T.far[2]);
   BG.near=ridge(104+i*17,(T.near[2]==='city'?26:T.near[2]==='forest'?20:T.near[2]==='canopy'?24:T.near[2]==='islands'?12:15)*PX,1280,T.near[0],T.near[1],T.near[2]);
 }
-function drawBackground(offset,horizon){ const s=segOf(G.pos+playerZ); drawBG1(s.bi,offset,horizon); if(s.bt>0.02){ ctx.globalAlpha=Math.min(1,s.bt); drawBG1(s.bi+1,offset,horizon); ctx.globalAlpha=1; } }
+function drawBackground(offset,horizon){ const s=segOf(G.pos+playerZ);
+  // the sky picture is H tall and hangs from the horizon; over a crest the horizon drops below mid-screen, so paint the top colour first
+  // (otherwise the top strip keeps the last frame: with horizon tilt on it showed black with a ghost of the TIME digits)
+  R(ctx,0,0,W,H,STAGES[s.bi].th.sky[0]); drawBG1(s.bi,offset,horizon); if(s.bt>0.02){ ctx.globalAlpha=Math.min(1,s.bt); drawBG1(s.bi+1,offset,horizon); ctx.globalAlpha=1; } }
 function drawBG1(i,offset,horizon){ const T=STAGES[i].th, BG=BGS[i], A=ctx.globalAlpha;
   ctx.drawImage(BG.sky,0,Math.round(horizon-H/2));
   if(T.sun){ const S=T.sun, r=S.r*PX, sx=S.x*PX-offset*0.05, sy=horizon-S.y*PX;
