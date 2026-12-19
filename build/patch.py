@@ -218,3 +218,9 @@ s=open(OUT).read()
 import base64
 rep("@@SPLASH_DATA@@","data:image/jpeg;base64,"+base64.b64encode(open(os.path.join(HERE,'assets','splash_1280.jpg'),'rb').read()).decode())
 open(OUT,'w').write(s); print('part8 ok',len(s))
+# ---- part 9: stronger horizon tilt in bends (Steve), pivot nearer the middle and zoom just enough to hide the corners
+s=open(OUT).read()
+rep("clamp(-pSeg.curve*0.015*(G.speed/maxSpeed),-0.075,0.075)","clamp(-pSeg.curve*0.034*(G.speed/maxSpeed),-0.17,0.17)")
+rep("const a=G.tilt, k=1+Math.abs(a)*1.6; octx.fillStyle='#000'; octx.fillRect(0,0,W*2,H*2); octx.save(); octx.translate(W,H*2*0.78); octx.rotate(a); octx.scale(k,k); octx.imageSmoothingEnabled=false; octx.drawImage(TILTC,-W,-H*2*0.78,W*2,H*2);",
+    "const a=G.tilt, PV=0.6, py=H*2*PV, ca=Math.cos(a), sa=Math.sin(a); let k=1; for(const [cx,cy] of [[0,0],[W*2,0],[0,H*2],[W*2,H*2]]){ const dx=cx-W, dy=cy-py, x=dx*ca+dy*sa, y=-dx*sa+dy*ca; k=Math.max(k,Math.abs(x)/W,y<0?-y/py:y/(H*2-py)); } k*=1.01; octx.fillStyle='#000'; octx.fillRect(0,0,W*2,H*2); octx.save(); octx.translate(W,py); octx.rotate(a); octx.scale(k,k); octx.imageSmoothingEnabled=false; octx.drawImage(TILTC,-W,-py,W*2,H*2);")
+open(OUT,'w').write(s); print('part9 ok')
