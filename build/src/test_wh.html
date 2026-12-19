@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><body style="margin:0;background:#8ab">
+<script src="c3.js"></script><script src="bike_models.js"></script>
+<script>
+const out=document.createElement('canvas'); out.width=1280; out.height=700; document.body.appendChild(out); const g=out.getContext('2d');
+PBIKES.forEach((B,k)=>{ let x=10+k*320; for(const y of [0,0.8]){ const im=renderBike(Object.assign({upright:0.8},B.o),0,0.8,y,300); g.drawImage(im,x,20+(y?330:0)); } });
+</script></body></html>

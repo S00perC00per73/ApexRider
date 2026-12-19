@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><body style="margin:0;background:#556">
+<script src="c3.js"></script><script src="bike_models.js"></script>
+<script>
+const out=document.createElement('canvas'); out.width=1280; out.height=600; document.body.appendChild(out); const g=out.getContext('2d');
+g.fillStyle='#8ab'; g.fillRect(0,0,1280,600); const B=PBIKES[3];
+let x=10; for(const l of [-0.52,0,0.52]){ const im=renderBike(B.o,l,0,l*0.12,BIKEF); g.drawImage(im,x,10); x+=im.width+6; }
+const w=renderBike(Object.assign({upright:0.6},B.o),0,0.6,0,BIKEF); g.drawImage(w,x,10); x+=w.width+10;
+g.drawImage(renderBike(B.o,0,0,-1.9,700,{pitch:0.12}),x,10);
+</script></body></html>
