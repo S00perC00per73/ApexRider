@@ -224,3 +224,25 @@ rep("clamp(-pSeg.curve*0.015*(G.speed/maxSpeed),-0.075,0.075)","clamp(-pSeg.curv
 rep("const a=G.tilt, k=1+Math.abs(a)*1.6; octx.fillStyle='#000'; octx.fillRect(0,0,W*2,H*2); octx.save(); octx.translate(W,H*2*0.78); octx.rotate(a); octx.scale(k,k); octx.imageSmoothingEnabled=false; octx.drawImage(TILTC,-W,-H*2*0.78,W*2,H*2);",
     "const a=G.tilt, PV=0.6, py=H*2*PV, ca=Math.cos(a), sa=Math.sin(a); let k=1; for(const [cx,cy] of [[0,0],[W*2,0],[0,H*2],[W*2,H*2]]){ const dx=cx-W, dy=cy-py, x=dx*ca+dy*sa, y=-dx*sa+dy*ca; k=Math.max(k,Math.abs(x)/W,y<0?-y/py:y/(H*2-py)); } k*=1.01; octx.fillStyle='#000'; octx.fillRect(0,0,W*2,H*2); octx.save(); octx.translate(W,py); octx.rotate(a); octx.scale(k,k); octx.imageSmoothingEnabled=false; octx.drawImage(TILTC,-W,-py,W*2,H*2);")
 open(OUT,'w').write(s); print('part9 ok')
+# ---- part 10: player bike drawn at full output resolution (2x) for sharper detail (Steve: better quality bikes)
+s=open(OUT).read()
+a=s.index('// ---------- tiny flat-shaded 3D renderer'); b=s.index('\n})();',a)+len('\n})();'); s=s[:a]+rd('c3.js').rstrip('\n')+s[b:]
+rep("const ctx=scr.getContext('2d'); ctx.imageSmoothingEnabled=false;","const ctx=scr.getContext('2d'); ctx.imageSmoothingEnabled=false;\nconst UNDER=document.createElement('canvas'); UNDER.width=W; UNDER.height=H;")
+rep("""  else if(G.state!=='select'&&!(G.respawn>0&&Math.floor(G.respawn*10)%2)){
+    ctx.drawImage(img,Math.round(W/2-img.ax+shake),Math.round(H-3*PX-img.height-bounce));""",
+"""  else if(G.state!=='select'&&!(G.respawn>0&&Math.floor(G.respawn*10)%2)){
+    if(img.hi&&HIRES_BIKE){ const ug=UNDER.getContext('2d'); ug.clearRect(0,0,W,H); ug.drawImage(scr,0,0); ctx.clearRect(0,0,W,H); G.hiBike={img:img.hi,x:Math.round(W/2-img.ax+shake),y:Math.round(H-3*PX-img.height-bounce)}; }
+    else ctx.drawImage(img,Math.round(W/2-img.ax+shake),Math.round(H-3*PX-img.height-bounce));""")
+rep("function present(){\n  octx.globalCompositeOperation='source-over';",
+"""let HIRES_BIKE=true;
+function present(){
+  octx.globalCompositeOperation='source-over'; const HB=G.hiBike; G.hiBike=null;
+  const drawScr=()=>{ if(HB){ octx.drawImage(UNDER,0,0,W*2,H*2); octx.imageSmoothingEnabled=true; octx.drawImage(HB.img,HB.x*2,HB.y*2); octx.imageSmoothingEnabled=false; } octx.drawImage(scr,0,0,W*2,H*2); };""")
+rep("octx.drawImage(TILTC,-W,-py,W*2,H*2); octx.restore(); octx.drawImage(scr,0,0,W*2,H*2);","octx.drawImage(TILTC,-W,-py,W*2,H*2); octx.restore(); drawScr();")
+rep("""  octx.drawImage(scr,0,0,W*2,H*2);
+  if(!scanlines) return;
+  octx.globalCompositeOperation='lighter'; octx.globalAlpha=0.28; octx.filter='blur(3px)'; octx.drawImage(scr,0,0,W*2,H*2);""",
+"""  drawScr();
+  if(!scanlines) return;
+  octx.globalCompositeOperation='lighter'; octx.globalAlpha=0.28; octx.filter='blur(3px)'; octx.drawImage(HB?out:scr,0,0,W*2,H*2);""")
+open(OUT,'w').write(s); print('part10 ok')
