@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Apex Rider</title>
-<meta name="claude:search" content="Apex Rider is a 16-bit style arcade motorbike racing game. Ride a race-replica sport bike through five stages, from a harbour at dawn to the aurora-lit snowfields, leaning into bends, pulling wheelies and using turbo to beat the clock. Pseudo-3D pixel-art racer with CRT scanlines, an original chiptune soundtrack and keyboard, pad or touch controls.">
+<meta name="claude:search" content="Apex Rider is a 16-bit style arcade motorbike racing game. Ride a race-replica sport bike through five stages, from a harbour at dawn to the aurora-lit snowfields, leaning into bends, pulling wheelies and braking hard enough to lock the back wheel to beat the clock. Pseudo-3D pixel-art racer with CRT scanlines, an original chiptune soundtrack and keyboard, pad or touch controls.">
 <style>
 html,body{margin:0;height:100%;background:#07040f;overflow:hidden;font:14px/1.4 system-ui,sans-serif;color:#c8b8e8}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;background:#07040f;overflow:hidden;font:14px/1.4 
 .tb{position:fixed;bottom:0;width:22vw;height:32vh;display:none;touch-action:none}
 .touch .tb{display:flex;align-items:center;justify-content:center;background:#ffffff0c;border:1px solid #ffffff28;color:#ffffff80;font-size:22px;user-select:none}
 #tl::after{content:'\25C0'}#tr::after{content:'\25B6'}#tg::after{content:'GAS'}#tbk::after{content:'BRAKE'}
-#tw::after{content:'WHEELIE'}#tt::after{content:'TURBO'}#tw{right:22vw;height:12vh;width:16vw}#tt{right:22vw;height:12vh;bottom:12vh;width:16vw}
+#tw::after{content:'WHEELIE'}#tt{display:none!important}#tw{right:22vw;height:12vh;width:16vw}#tt{right:22vw;height:12vh;bottom:12vh;width:16vw}
 #tl{left:0}#tr{left:22vw}#tg{right:0;height:20vh;bottom:12vh}#tbk{right:0;height:12vh}
 .touch #help{display:none}
 #fs{position:fixed;top:8px;right:10px;z-index:5;background:#1a1030cc;color:#e8dcff;border:1px solid #6a4aa0;border-radius:6px;padding:5px 10px;font:13px system-ui,sans-serif;cursor:pointer;opacity:.7}
@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;background:#07040f;overflow:hidden;font:14px/1.4 
 <body>
 <div id="wrap"><canvas id="out"></canvas></div>
 <button id="fs" title="Fullscreen (F)">&#x26F6; Fullscreen</button>
-<div id="help">Arrows or WASD to ride &middot; X wheelie &middot; Z turbo &middot; Enter to start &middot; C scanlines &middot; M music &middot; P pause &middot; G steering wheel setup &middot; T horizon tilt &middot; F fullscreen</div>
+<div id="help">Arrows or WASD to ride &middot; X wheelie &middot; Enter to start &middot; C scanlines &middot; M music &middot; P pause &middot; G steering wheel setup &middot; T horizon tilt &middot; F fullscreen</div>
 <div class="tb" id="tl"></div><div class="tb" id="tr"></div><div class="tb" id="tg"></div><div class="tb" id="tbk"></div><div class="tb" id="tw"></div><div class="tb" id="tt"></div>
 <script>
 // ---------- tiny flat-shaded 3D renderer for pre-rendered car sprites ----------
@@ -431,6 +431,7 @@ function renderBike(o,lean,pitch,yaw,f,extra){ return C3.render(poseBike(bikeMod
 // player frames: BIKEW[phase][lean], wheelies BIKEWH[pitch][lean -1,0,1]
 const BIKESET=(B=PLAYER_BIKE)=>[0,1/3,2/3].map(p=>{ C3.Model.setWheelPhase(p,1.7,40); const r=BIKE_LEANS.map(l=>renderBike(B,l,0,l*LEAN_YAW,BIKEF,{hi:1})); C3.Model.setWheelPhase(0); return r; });
 // wheelie frames: 5 steering positions, straight ahead in the middle; the bike leans and turns only as you steer
+const BIKESKIDSET=(B=PLAYER_BIKE)=>[-1,1].map(s=>[0.2,0.38].map(k=>renderBike(B,-s*k*0.3,0,s*k,BIKEF,{hi:1})));
 const BIKEWHSET=(B=PLAYER_BIKE)=>BIKE_WHEELIE.map(p=>[-0.3,-0.15,0,0.15,0.3].map(l=>renderBike(Object.assign({upright:p},B),l,p,l*0.9,BIKEF,{hi:1})));
 // rival riders: same bike in other team colours
 const RIVALS=[
@@ -511,17 +512,17 @@ function chopperModel(o){
 // the three player bikes and how they ride
 const PBIKES=[
  {key:'racer', name:'STREET RACER', note:'FAST AND SHARP ON TARMAC', o:PLAYER_BIKE, top:1, accel:1, steer:1, grip:1, offroad:1, offLimit:1, whRate:1, whBal:1, turbo:1.16, heat:1, tough:1,
-   bars:{SPEED:5,ACCEL:4,HANDLING:4,'OFF-ROAD':1,WHEELIE:3,TURBO:3}},
+   bars:{SPEED:5,ACCEL:4,HANDLING:4,'OFF-ROAD':1,WHEELIE:3,BRAKES:4}, brakes:1.1},
  {key:'scrambler', name:'SCRAMBLER', note:'QUICK OFF THE LINE, LAUGHS AT GRASS', o:{type:'scrambler',paint:'#e8a020',paint2:'#1a1a1a',suit:'#6a4228',suit2:'#2a3a5a',helmet:'#f4f4f4',helmet2:'#e8a020',plate:'SCR 2'},
    top:0.9, accel:1.18, steer:1.2, grip:0.92, offroad:0.25, offLimit:2.6, whRate:1.6, whBal:1.7, turbo:1.1, heat:0.9, tough:1.1,
-   bars:{SPEED:3,ACCEL:5,HANDLING:5,'OFF-ROAD':5,WHEELIE:5,TURBO:2}},
- {key:'chopper', name:'CHOPPER', note:'HEAVY, STABLE, BIG NITRO KICK', o:{type:'chopper',paint:'#6a0c1c',paint2:'#f0a020',suit:'#3a2a1e',suit2:'#2a3048',helmet:'#1a1a1a',helmet2:'#1a1a1a',plate:'CHP 3'},
+   bars:{SPEED:3,ACCEL:5,HANDLING:5,'OFF-ROAD':5,WHEELIE:5,BRAKES:3}, brakes:0.9},
+ {key:'chopper', name:'CHOPPER', note:'HEAVY, STABLE AND TOUGH', o:{type:'chopper',paint:'#6a0c1c',paint2:'#f0a020',suit:'#3a2a1e',suit2:'#2a3048',helmet:'#1a1a1a',helmet2:'#1a1a1a',plate:'CHP 3'},
    top:0.95, accel:0.82, steer:0.82, grip:1.25, offroad:1.3, offLimit:0.9, whRate:0.6, whBal:0.8, turbo:1.26, heat:0.7, tough:1.6,
-   bars:{SPEED:4,ACCEL:2,HANDLING:2,'OFF-ROAD':1,WHEELIE:1,TURBO:5}},
+   bars:{SPEED:4,ACCEL:2,HANDLING:2,'OFF-ROAD':1,WHEELIE:1,BRAKES:2}, brakes:0.75},
  {key:'supert', name:'SUPER T', note:'NO HELMET  NO FUSS  ALL ROUNDER', o:{type:'scrambler',bare:1,paint:'#141416',paint2:'#2a2a2e',emblem:'#c8ccd4',forkCol:'#1a1a1c',shockCol:'#1a1a1c',pipeCol:'#d8dce4',pipeTop:'#f4f6fa',roundLamp:1,
      suit:'#c8a060',suit2:'#b8904c',skin:'#e0a07a',hair:'#8a5a30',shirt:'#4a7ad0',plate:'SUPER T'},
    top:0.97, accel:1.08, steer:1.1, grip:1.05, offroad:0.45, offLimit:2, whRate:1.25, whBal:1.3, turbo:1.15, heat:0.85, tough:1.25,
-   bars:{SPEED:4,ACCEL:4,HANDLING:4,'OFF-ROAD':4,WHEELIE:4,TURBO:3}}];
+   bars:{SPEED:4,ACCEL:4,HANDLING:4,'OFF-ROAD':4,WHEELIE:4,BRAKES:4}, brakes:1.15}];
 
 </script>
 <script>
@@ -1128,7 +1129,7 @@ function renderWorld(G){
   // player
   G.yaw=lerp(G.yaw||0,(G.state==='play'?G.steer*2.6*(0.35+0.65*Math.min(1,G.speed/maxSpeed)):0)+clamp(pSeg.curve*G.speed/maxSpeed*0.1,-0.45,0.45),0.12);
   if(G.fixedYaw!=null) G.yaw=G.fixedYaw;
-  G.wrot=((G.wrot||0)+(G.state==='play'||G.state==='goal'||G.demo?G.speed:0)/maxSpeed*0.28+(G.spin>0?0.3:0))%1; const lampsUp=night>0.3, wh=G.wheelie||0, img=wh>0.08?BIKEWH[clamp(Math.round(wh*4)-1,0,3)][clamp(Math.round(G.yaw/1.2),-2,2)+2]:(lampsUp?TR7PW:TR7W)[Math.floor(G.wrot*3)%3][clamp(Math.round(G.yaw),-3,3)+3]; const bounce=(Math.abs(G.x)>1&&G.speed>500)?Math.round(Math.random()*(CUR.key==='scrambler'?1:2)*PX):0;
+  G.wrot=((G.wrot||0)+(G.state==='play'||G.state==='goal'||G.demo?G.speed:0)/maxSpeed*0.28+(G.spin>0?0.3:0))%1; const lampsUp=night>0.3, wh=G.wheelie||0, img=(G.skid||0)>0.25&&SKIDF?SKIDF[G.skidSide>0?1:0][(G.skid>0.75&&Math.sin(G.skidT*8)>-0.3)?1:0]:wh>0.08?BIKEWH[clamp(Math.round(wh*4)-1,0,3)][clamp(Math.round(G.yaw/1.2),-2,2)+2]:(lampsUp?TR7PW:TR7W)[Math.floor(G.wrot*3)%3][clamp(Math.round(G.yaw),-3,3)+3]; const bounce=(Math.abs(G.x)>1&&G.speed>500)?Math.round(Math.random()*(CUR.key==='scrambler'?1:2)*PX):0;
   const shake=G.crash>0?Math.round(Math.sin(G.crash*60)*4):0;
   const gnd=H-3*PX-TR7[3].height+TR7[3].ay, w=G.wreck, si=w&&w.type==='spin'?((Math.round(w.ang/(Math.PI*2)*16)%16)+16)%16:0;
   if(w&&(w.type==='flip'||si!==0)){ let ci;
@@ -1411,9 +1412,8 @@ function hud(G){
   text(ctx,String(mph).padStart(3,' '),8*P,H-16*P,'#ffffff'); text(ctx,'MPH',30*P,H-16*P,GOLD);
   text(ctx,CUR.name,8*P,H-70*P,'#ffffff',P);
   text(ctx,'GEAR',62*P,H-16*P,CYAN); text(ctx,String(gearOf(G.speed)),90*P,H-16*P,'#ffffff');
-  // turbo heat gauge and wheelie timer
-  { const x=6*P, y=H-44*P, hb=G.heat||0, oh=G.overheat>0; R(ctx,x,y,104*P,10*P,'#000000a0'); text(ctx,'TURBO',x+2*P,y+2*P,oh?((performance.now()/150|0)%2?'#ff3030':'#ffffff'):G.turboOn?GOLD:CYAN,PX);
-    for(let i=0;i<14;i++){ const on=i<Math.round(hb*14); R(ctx,x+34*P+i*5*P,y+2*P,4*P,6*P,on?(i<8?'#40c8f8':i<11?'#f0e020':'#f03020'):'#303040'); } }
+  // rear wheel locked warning and wheelie timer
+  if((G.skid||0)>0.3&&G.state==='play'&&(performance.now()/140|0)%2) text(ctx,'REAR LOCKED',6*P,H-44*P,'#ff5040',2*P);
   if((G.wheelie||0)>0.1&&G.state==='play'){ const s2='WHEELIE '+(G.whT||0).toFixed(1); text(ctx,s2,6*P,H-60*P,(G.whOver>0&&(performance.now()/120|0)%2)?'#ff4040':LIME,2*P); }
 
   // course progress
@@ -1594,14 +1594,14 @@ function engineUpdate(G){ if(!AU.ctx) return; const t=AU.ctx.currentTime; const 
   const live=G.state==='play'||G.state==='ready'||G.state==='goal'; AU.eng.gain.setTargetAtTime(live?((G.input.up||G.input.padThr>0.1)?0.15:0.1):0,t,0.1);
   AU.wind.gain.setTargetAtTime(live?0.1*p*p:0,t,0.2);
   AU.rumble.gain.setTargetAtTime(live&&Math.abs(G.x)>1&&p>0.05?0.45:0,t,0.05);
-  const skid=G.wreck&&G.wreck.type==='spin'?0:G.spin>0&&(G.input.up||G.input.padThr>0.1)?0.16:(G.state==='play'&&G.sliding>0.15)?Math.min(0.16,0.05+G.sliding*0.1):(G.state==='play'&&p>0.6&&(Math.abs(segOf(G.pos+playerZ).curve)>3.5&&G.steer!==0))?0.08:0;
+  const skid=G.wreck&&G.wreck.type==='spin'?0:(G.state==='play'&&(G.skid||0)>0.05)?0.06+0.12*G.skid:G.spin>0&&(G.input.up||G.input.padThr>0.1)?0.16:(G.state==='play'&&G.sliding>0.15)?Math.min(0.16,0.05+G.sliding*0.1):(G.state==='play'&&p>0.6&&(Math.abs(segOf(G.pos+playerZ).curve)>3.5&&G.steer!==0))?0.08:0;
   AU.skidBP.frequency.setTargetAtTime(1800,t,0.05); AU.skid.gain.setTargetAtTime(skid,t,0.05); }
 
 // ---------- game state ----------
 const CARF=330; // focal length so the TR7 is ~150px wide at the player's depth
 // three wheel-rotation phases of every steering frame: TR7W[phase][frame]; TR7 = phase 0 for sizes and tags
 const TR7SET=popup=>[0,1/3,2/3].map(p=>{ C3.Model.setWheelPhase(p,3.4,40); const r=[-0.42,-0.28,-0.14,0,0.14,0.28,0.42].map(y=>C3.render(tr7Model({popup}),y,{f:CARF})); C3.Model.setWheelPhase(0); return r; });
-let TR7W, TR7, TR7PW, BIKEWH;
+let TR7W, TR7, TR7PW, BIKEWH, SKIDF;
 // crash frames: a full spin (16 yaw steps) and a barrel roll (12 steps), occupants drawn as solid heads
 const crashModel=(side)=>{ const m=bikeModel(CUR.o); return side?poseBike(m,1.3,0):m; };
 let SPIN;
@@ -1613,7 +1613,7 @@ const TRAFFIC_SET_OLD=()=>[trafficSprites(metroModel('#c82a2a','A472 KOE'),1.55)
   trafficSprites(cabModel('D24 CAB'),1.72),trafficSprites(rangeModel('#3a5a3a','A88 RRV'),1.78),trafficSprites(vanModel('#f0c020','F33 VAN'),1.8),
   trafficSprites(miniModel('#f2f0ea','#c82a2a'),1.4),trafficSprites(sierraModel('#2a4ab0','E12 XRS'),1.7),trafficSprites(metroModel('#f2f0ea','Y305 MTR'),1.55),trafficSprites(sd1Model('#1a2a4a','C77 VIT'),1.72)];
 const TRAFFIC_SET=RIVALS.map(o=>trafficSprites(bikeModel(o),0.72));
-const RESET_BIKE=()=>{ G.wheelie=0; G.whT=0; G.whOver=0; G.heat=0; G.overheat=0; G.turboOn=false; G.autoWh=0; };
+const RESET_BIKE=()=>{ G.skid=0; G.lockT=0; G.wheelie=0; G.whT=0; G.whOver=0; G.heat=0; G.overheat=0; G.turboOn=false; G.autoWh=0; };
 const G={state:'title',pos:0,x:0,speed:0,steer:0,bg:0,time:55,score:0,lap:0,crash:0,msg:'',msgT:0,ready:0,input:{},hi:0,checked:false,best:0};
 // ---------- best drivers table (per difficulty) + attract cycle ----------
 const DEF_TABLE=[['ACE',3000000,'STAGE 5'],['APX',2000000,'STAGE 4'],['VIC',1200000,'STAGE 3'],['ROB',600000,'STAGE 2'],['JAN',250000,'STAGE 2']];
@@ -1716,6 +1716,14 @@ function update(dt){
     let grip=1-0.2*wxOf(pSeg).rain; if(G.spin>0){ G.spin-=dt; grip=0.22; G.x+=Math.sin(performance.now()/45)*0.004; } else if(G.boost>0){ G.boost-=dt; grip=1.7; } else if(G.slow>0){ G.slow-=dt; grip=0.7; }
     if(G.lightsOut>0) G.lightsOut-=dt;
     G.braking=brk>0.05; if(brk>0.05) G.speed+=breaking*brk*dt; else if(up&&sp<(thr+0.03)*CUR.top+(G.turboOn?CUR.turbo-1:0)) G.speed+=accel*CUR.accel*dt*(1.15-Math.min(1,sp)*0.5)*grip*(I.up?1:Math.min(1,thr*1.15)); else G.speed+=decel*dt;
+    // REAR WHEEL LOCK: hold the brake hard above ~60% speed and the back wheel locks; the tail steps out, braking gets worse,
+    // and if you keep it locked too long at speed you lose the rear and go down. Brake in shorter dabs to avoid it.
+    { const locked=(G.skid||0)>0, hard=brk>0.6&&sp>(locked?0.3:0.62)&&!((G.wheelie||0)>0.1); G.lockT=hard?(G.lockT||0)+dt:0;
+      if(G.lockT>0.18*CUR.brakes){ if(!((G.skid||0)>0)){ G.skidSide=G.steer||(Math.random()<0.5?-1:1); G.skidT=0; sfx('screech',0.7); } G.skid=Math.min(1,(G.skid||0)+dt*3.2); }
+      else G.skid=Math.max(0,(G.skid||0)-dt*2.4);
+      if(G.skid>0){ G.skidT+=dt; G.speed-=breaking*brk*dt*0.4*G.skid; G.x+=G.skidSide*G.skid*dx*0.22*(1+0.6*Math.sin(G.skidT*8)); G.score=Math.max(0,G.score);
+        if(Math.random()<0.8*G.skid) G.smoke.push({x:(Math.random()-0.5)*20-G.skidSide*G.skid*14,y:0,r:6+Math.random()*7,a:0.5,vx:(Math.random()-0.5)*40-G.skidSide*30,vy:-15-Math.random()*25});
+        if(G.skid>=1&&sp>0.5&&G.skidT>0.75*CUR.brakes){ G.skid=0; G.lockT=0; startWreck('spin',G.skidSide); G.msg='LOST THE REAR!'; G.msgCol=r=>['#ffe0e0','#ffa0a0','#ff6060','#ff3030','#e01010','#c00000'][r]; G.msgT=1.6; G.sub=''; } } }
     if(G.spin>0&&up) for(let k=0;k<2;k++) G.smoke.push({x:(Math.random()<0.5?-1:1)*(40+Math.random()*16),y:0,r:6+Math.random()*6,a:0.55,vx:(Math.random()-0.5)*40,vy:-20-Math.random()*30});
     G.prevUp=up;
     // WHEELIE: hold X (or LB) with the throttle open. The longer you hold it, the more points when the front comes down;
@@ -1726,7 +1734,7 @@ function update(dt){
     if(G.wheelie>0.1){ G.x-=G.steer*dx*0.65*G.wheelie; G.x-=dx*sp*pSeg.curve*centrifugal*0.4*G.wheelie; G.score+=G.speed*dt*G.wheelie; }
     // TURBO: hold Z (or RB) once you're flat out for extra top speed. It heats the engine; let it cool or it overheats and you lose power for a while.
     G.turboOn=false; if(G.overheat>0){ G.overheat-=dt; if(G.speed>maxSpeed*0.7) G.speed-=maxSpeed*0.35*dt; G.heat=Math.max(0,G.heat-dt/3.5); }
-    else if((I.turbo||I.padTurbo)&&up&&sp>0.85){ G.turboOn=true; G.heat=(G.heat||0)+dt/5.5*CUR.heat; G.speed+=accel*0.55*dt; if(G.heat>=1){ G.heat=1; G.overheat=3; G.msg='OVERHEAT!'; G.msgCol=r=>['#ffe0e0','#ffa0a0','#ff6060','#ff3030','#e01010','#c00000','#900000'][r]; G.msgT=1.6; G.sub=''; sfx('crash'); } }
+    else if(false){ G.turboOn=true; G.heat=(G.heat||0)+dt/5.5*CUR.heat; G.speed+=accel*0.55*dt; if(G.heat>=1){ G.heat=1; G.overheat=3; G.msg='OVERHEAT!'; G.msgCol=r=>['#ffe0e0','#ffa0a0','#ff6060','#ff3030','#e01010','#c00000','#900000'][r]; G.msgT=1.6; G.sub=''; sfx('crash'); } }
     else G.heat=Math.max(0,(G.heat||0)-dt/7);
     if(G.speed>maxSpeed*CUR.top&&!G.turboOn) G.speed=Math.max(maxSpeed*CUR.top,G.speed-maxSpeed*0.22*dt);
     G.time-=dt; G.lap+=dt; G.score+=G.speed*dt*0.5;
@@ -1748,7 +1756,7 @@ function update(dt){
       if(cl>0.6*CUR.tough){ startWreck('flip',dir); G.speed=c.speed*0.5; } else if(cl>0.35*CUR.tough){ startWreck('spin',dir); G.speed=c.speed*0.8; } else { G.speed=c.speed*(c.speed/G.speed); sfx('bump'); G.crash=0.25; }
       G.pos=c.z-playerZ-segLen*0.2; break; } }
   if(G.crash>0) G.crash-=dt;
-  G.x=clamp(G.x,-3,3); G.speed=clamp(G.speed,0,maxSpeed*CUR.turbo); if(G.wreck||G.state!=='play'){ G.wheelie=Math.max(0,(G.wheelie||0)-1/30); G.turboOn=false; }
+  G.x=clamp(G.x,-3,3); G.speed=clamp(G.speed,0,maxSpeed*CUR.top*1.02); if(G.wreck||G.state!=='play'){ G.wheelie=Math.max(0,(G.wheelie||0)-1/30); G.turboOn=false; }
   G.bg+=pSeg.curve*sp*dt*60;
   updateCars(dt); updateSmoke(dt);
   const seg=Math.floor((G.pos+playerZ)/segLen);
@@ -1768,7 +1776,7 @@ function update(dt){
     else { G.coast=false; G.state='timeup'; G.wreck=null; G.msg='TIME UP'; G.sub='PRESS ENTER'; G.msgCol=GOLD; G.msgT=99; saveHi(); } }
   if(G.msgT<=0) G.sub='';
 }
-function startWreck(type,dir){ G.wheelie=0; G.whT=0; G.turboOn=false; G.wreck={type,t:0,dur:type==='flip'?2.5:1.3,dir:dir||1,lift:0,vy:type==='flip'?640:0,ang:0,roll:0}; G.crash=type==='flip'?0.7:0.4;
+function startWreck(type,dir){ G.skid=0; G.lockT=0; G.wheelie=0; G.whT=0; G.turboOn=false; G.wreck={type,t:0,dur:type==='flip'?2.5:1.3,dir:dir||1,lift:0,vy:type==='flip'?640:0,ang:0,roll:0}; G.crash=type==='flip'?0.7:0.4;
   if(type==='flip'){ sfx('bigcrash'); spawnDebris(30); G.msg='CRASH!'; G.msgCol=r=>['#ffe0e0','#ffa0a0','#ff6060','#ff3030','#e01010','#c00000','#900000'][r]; G.sub=''; G.msgT=1.4; }
   else { sfx('crash'); sfx('screech',1.3); spawnDebris(8); } }
 function spawnDebris(n){ const C=['#f4f4f8','#e02424','#1c3ca8','#161616','#2a2a2a','#7a8aa0','#d8d8d8','#f2cc14'];
@@ -1818,11 +1826,11 @@ function drawTitle(){
   { const nm=DIFF[DIF].name, col=DIF===2?PINK:DIF===1?GOLD:LIME, yy=y0+78*PX, hw=tw(nm,3)/2+14*PX; ctext(nm,yy,col,3); ctx.fillStyle=col; for(const sd of [-1,1]){ if((sd<0&&DIF===0)||(sd>0&&DIF===2)) continue; const ax=W/2+sd*hw, ay=yy+10; ctx.beginPath(); ctx.moveTo(ax+sd*8*PX/2,ay); ctx.lineTo(ax-sd*4*PX/2,ay-6*PX/2*2); ctx.lineTo(ax-sd*4*PX/2,ay+6*PX/2*2); ctx.fill(); } } ctext('LEFT/RIGHT TO CHOOSE DIFFICULTY',y0+94*PX,'#c8c0e0',PX);
   ctext('WEATHER '+(WX_ON?'ON':'OFF')+' - UP/DOWN TO CHANGE',y0+102*PX,WX_ON?'#a8e0ff':'#9090a8',PX);
   ctext('HI SCORE '+String(G.hi),y0+111*PX,CYAN,PX); ctext('STEERING WHEEL OR PAD? PRESS G TO SET UP',y0+121*PX,'#c8c0e0',PX);
-  ctext('ARROWS RIDE - X WHEELIE - Z TURBO',H-18*PX,'#e8d0ff',PX);
+  ctext('ARROWS RIDE - X WHEELIE',H-18*PX,'#e8d0ff',PX);
 }
 
 // ---------- input ----------
-const KEYS={KeyX:'wheelie',KeyZ:'turbo',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
+const KEYS={KeyX:'wheelie',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 function toggleFS(){ const d=document; if(d.fullscreenElement||d.webkitFullscreenElement){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); return; }
   const el=d.documentElement, rq=el.requestFullscreen||el.webkitRequestFullscreen; if(!rq){ PAD.toast=3; PAD.msg='FULLSCREEN NOT AVAILABLE HERE'; return; }
   Promise.resolve(rq.call(el)).catch(()=>{ PAD.toast=4; PAD.msg='FULLSCREEN BLOCKED - OPEN THE GAME FILE DIRECTLY'; }); }
@@ -1873,7 +1881,7 @@ function pollPad(){ const p=getPad(); const I=G.input; if(!p) return;
   if(c){ st=((p.axes[c.steer.axis]??c.steer.mid)-c.steer.mid)/(c.steer.half||1)*c.sens; th=pedalVal(p,c.thr); br=pedalVal(p,c.brk); }
   else if(p.mapping==='standard'){ st=(p.axes[0]||0)*1.25; th=p.buttons[7]?.value||0; br=p.buttons[6]?.value||0; if(p.buttons[12]?.pressed) th=1; if(p.buttons[13]?.pressed) br=1; }
   else st=(p.axes[0]||0)*2; // a wheel that hasn't been set up yet: steering only
-  I.padWh=!!(p.buttons[4]?.pressed||p.buttons[2]?.pressed); I.padTurbo=!!(p.buttons[5]?.pressed||p.buttons[3]?.pressed); I.padSteer=Math.abs(st)<0.03?0:clamp(st,-1,1); I.padThr=th<0.05?0:th; I.padBrk=br<0.05?0:br;
+  I.padWh=!!(p.buttons[4]?.pressed||p.buttons[2]?.pressed); I.padTurbo=false; I.padSteer=Math.abs(st)<0.03?0:clamp(st,-1,1); I.padThr=th<0.05?0:th; I.padBrk=br<0.05?0:br;
   const pressed=p.buttons.map(b=>b.pressed), skip=new Set([c?.thr?.btn,c?.brk?.btn]); skip.add(2); skip.add(3); skip.add(4); skip.add(5); if(!c&&p.mapping==='standard'){ skip.add(6); skip.add(7); skip.add(12); skip.add(13); }
   pressed.forEach((b,i)=>{ if(b&&!PAD.prevBtn[i]&&!skip.has(i)) padButton(i); }); PAD.prevBtn=pressed; }
 function padButton(i){ audioInit(); if(AU.ctx&&AU.ctx.state==='suspended') AU.ctx.resume();
@@ -1925,11 +1933,11 @@ function drawCal(){ const C=PAD.cal, P=PX; R(ctx,0,0,W,H,'#0a0614'); ctext('WHEE
 let BIKE_I=0; try{ const v=+localStorage.getItem('apex-bike'); if(v>=0&&v<PBIKES.length) BIKE_I=v|0; }catch(e){}
 let CUR=PBIKES[BIKE_I]; const BIKE_SPR={};
 function applyBike(i){ BIKE_I=i; CUR=PBIKES[i]; const o=CUR.o;
-  const S=BIKE_SPR[i]||(BIKE_SPR[i]={ W:BIKESET(o), WH:BIKEWHSET(o),
+  const S=BIKE_SPR[i]||(BIKE_SPR[i]={ W:BIKESET(o), WH:BIKEWHSET(o), SK:BIKESKIDSET(o),
     SPIN:Array.from({length:16},(_,k)=>Object.assign(C3.render(poseBike(bikeModel(o),1.3,0),k/16*Math.PI*2,{f:BIKEF*0.85,sw:0.5,sl:0.7}),{yaw:k/16*Math.PI*2,roll:0})),
     RR:Array.from({length:12},(_,k)=>C3.render(bikeModel(Object.assign({riderOnly:1},o)),0.9,{f:BIKEF*0.85,roll:k/12*Math.PI*2,noShadow:1})),
     ROLL:Array.from({length:12},(_,k)=>Object.assign(C3.render(bikeModel(Object.assign({noRider:1},o)),0.3,{f:BIKEF*0.85,roll:k/12*Math.PI*2,noShadow:1}),{yaw:0.3,roll:k/12*Math.PI*2})) });
-  TR7W=S.W; TR7=TR7W[0]; TR7PW=TR7W; BIKEWH=S.WH; SPIN=S.SPIN; RIDER_ROLL=S.RR; ROLL=S.ROLL;
+  TR7W=S.W; TR7=TR7W[0]; TR7PW=TR7W; BIKEWH=S.WH; SKIDF=S.SK; SPIN=S.SPIN; RIDER_ROLL=S.RR; ROLL=S.ROLL;
   HERO=null; DIGI=null; for(const k in ENDCAR) delete ENDCAR[k];
   try{ localStorage.setItem('apex-bike',String(i)); }catch(e){} }
 const SEL_HERO={};
@@ -2115,7 +2123,7 @@ function drawSplash(t){
   if(LOGO_IMG.width){ const w=(W-60)*(1+0.012*Math.sin(t*2.1)), h=LOGO_IMG.height*w/LOGO_IMG.width; shineLogo(LOGO_IMG,W/2-w/2,8+3*Math.sin(t*2.1),w,t); }
   const g2=ctx.createLinearGradient(0,H-60,0,H); g2.addColorStop(0,'rgba(0,0,0,0)'); g2.addColorStop(1,'rgba(0,0,0,0.55)'); ctx.fillStyle=g2; ctx.fillRect(0,H-60,W,60);
   const quiet=!AU.ctx||AU.ctx.state!=='running'; if((t*1.6|0)%2) ctext(quiet?'PRESS ANY KEY FOR MUSIC':'PRESS START',H-34,'#ffffff',2);
-  text(ctx,'X WHEELIE  Z TURBO',10,H-14,'#e8e0ff',1); }
+  text(ctx,'X WHEELIE',10,H-14,'#e8e0ff',1); }
 
 function drawAttract(opt){
   if(opt===8) drawShowroom(window.FAKE_T!=null?FAKE_T:performance.now()/1000);

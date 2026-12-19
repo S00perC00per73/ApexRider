@@ -84,6 +84,7 @@ function renderBike(o,lean,pitch,yaw,f,extra){ return C3.render(poseBike(bikeMod
 // player frames: BIKEW[phase][lean], wheelies BIKEWH[pitch][lean -1,0,1]
 const BIKESET=(B=PLAYER_BIKE)=>[0,1/3,2/3].map(p=>{ C3.Model.setWheelPhase(p,1.7,40); const r=BIKE_LEANS.map(l=>renderBike(B,l,0,l*LEAN_YAW,BIKEF,{hi:1})); C3.Model.setWheelPhase(0); return r; });
 // wheelie frames: 5 steering positions, straight ahead in the middle; the bike leans and turns only as you steer
+const BIKESKIDSET=(B=PLAYER_BIKE)=>[-1,1].map(s=>[0.2,0.38].map(k=>renderBike(B,-s*k*0.3,0,s*k,BIKEF,{hi:1})));
 const BIKEWHSET=(B=PLAYER_BIKE)=>BIKE_WHEELIE.map(p=>[-0.3,-0.15,0,0.15,0.3].map(l=>renderBike(Object.assign({upright:p},B),l,p,l*0.9,BIKEF,{hi:1})));
 // rival riders: same bike in other team colours
 const RIVALS=[
@@ -164,14 +165,14 @@ function chopperModel(o){
 // the three player bikes and how they ride
 const PBIKES=[
  {key:'racer', name:'STREET RACER', note:'FAST AND SHARP ON TARMAC', o:PLAYER_BIKE, top:1, accel:1, steer:1, grip:1, offroad:1, offLimit:1, whRate:1, whBal:1, turbo:1.16, heat:1, tough:1,
-   bars:{SPEED:5,ACCEL:4,HANDLING:4,'OFF-ROAD':1,WHEELIE:3,TURBO:3}},
+   bars:{SPEED:5,ACCEL:4,HANDLING:4,'OFF-ROAD':1,WHEELIE:3,BRAKES:4}, brakes:1.1},
  {key:'scrambler', name:'SCRAMBLER', note:'QUICK OFF THE LINE, LAUGHS AT GRASS', o:{type:'scrambler',paint:'#e8a020',paint2:'#1a1a1a',suit:'#6a4228',suit2:'#2a3a5a',helmet:'#f4f4f4',helmet2:'#e8a020',plate:'SCR 2'},
    top:0.9, accel:1.18, steer:1.2, grip:0.92, offroad:0.25, offLimit:2.6, whRate:1.6, whBal:1.7, turbo:1.1, heat:0.9, tough:1.1,
-   bars:{SPEED:3,ACCEL:5,HANDLING:5,'OFF-ROAD':5,WHEELIE:5,TURBO:2}},
- {key:'chopper', name:'CHOPPER', note:'HEAVY, STABLE, BIG NITRO KICK', o:{type:'chopper',paint:'#6a0c1c',paint2:'#f0a020',suit:'#3a2a1e',suit2:'#2a3048',helmet:'#1a1a1a',helmet2:'#1a1a1a',plate:'CHP 3'},
+   bars:{SPEED:3,ACCEL:5,HANDLING:5,'OFF-ROAD':5,WHEELIE:5,BRAKES:3}, brakes:0.9},
+ {key:'chopper', name:'CHOPPER', note:'HEAVY, STABLE AND TOUGH', o:{type:'chopper',paint:'#6a0c1c',paint2:'#f0a020',suit:'#3a2a1e',suit2:'#2a3048',helmet:'#1a1a1a',helmet2:'#1a1a1a',plate:'CHP 3'},
    top:0.95, accel:0.82, steer:0.82, grip:1.25, offroad:1.3, offLimit:0.9, whRate:0.6, whBal:0.8, turbo:1.26, heat:0.7, tough:1.6,
-   bars:{SPEED:4,ACCEL:2,HANDLING:2,'OFF-ROAD':1,WHEELIE:1,TURBO:5}},
+   bars:{SPEED:4,ACCEL:2,HANDLING:2,'OFF-ROAD':1,WHEELIE:1,BRAKES:2}, brakes:0.75},
  {key:'supert', name:'SUPER T', note:'NO HELMET  NO FUSS  ALL ROUNDER', o:{type:'scrambler',bare:1,paint:'#141416',paint2:'#2a2a2e',emblem:'#c8ccd4',forkCol:'#1a1a1c',shockCol:'#1a1a1c',pipeCol:'#d8dce4',pipeTop:'#f4f6fa',roundLamp:1,
      suit:'#c8a060',suit2:'#b8904c',skin:'#e0a07a',hair:'#8a5a30',shirt:'#4a7ad0',plate:'SUPER T'},
    top:0.97, accel:1.08, steer:1.1, grip:1.05, offroad:0.45, offLimit:2, whRate:1.25, whBal:1.3, turbo:1.15, heat:0.85, tough:1.25,
-   bars:{SPEED:4,ACCEL:4,HANDLING:4,'OFF-ROAD':4,WHEELIE:4,TURBO:3}}];
+   bars:{SPEED:4,ACCEL:4,HANDLING:4,'OFF-ROAD':4,WHEELIE:4,BRAKES:4}, brakes:1.15}];

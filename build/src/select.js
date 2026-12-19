@@ -2,11 +2,11 @@
 let BIKE_I=0; try{ const v=+localStorage.getItem('apex-bike'); if(v>=0&&v<PBIKES.length) BIKE_I=v|0; }catch(e){}
 let CUR=PBIKES[BIKE_I]; const BIKE_SPR={};
 function applyBike(i){ BIKE_I=i; CUR=PBIKES[i]; const o=CUR.o;
-  const S=BIKE_SPR[i]||(BIKE_SPR[i]={ W:BIKESET(o), WH:BIKEWHSET(o),
+  const S=BIKE_SPR[i]||(BIKE_SPR[i]={ W:BIKESET(o), WH:BIKEWHSET(o), SK:BIKESKIDSET(o),
     SPIN:Array.from({length:16},(_,k)=>Object.assign(C3.render(poseBike(bikeModel(o),1.3,0),k/16*Math.PI*2,{f:BIKEF*0.85,sw:0.5,sl:0.7}),{yaw:k/16*Math.PI*2,roll:0})),
     RR:Array.from({length:12},(_,k)=>C3.render(bikeModel(Object.assign({riderOnly:1},o)),0.9,{f:BIKEF*0.85,roll:k/12*Math.PI*2,noShadow:1})),
     ROLL:Array.from({length:12},(_,k)=>Object.assign(C3.render(bikeModel(Object.assign({noRider:1},o)),0.3,{f:BIKEF*0.85,roll:k/12*Math.PI*2,noShadow:1}),{yaw:0.3,roll:k/12*Math.PI*2})) });
-  TR7W=S.W; TR7=TR7W[0]; TR7PW=TR7W; BIKEWH=S.WH; SPIN=S.SPIN; RIDER_ROLL=S.RR; ROLL=S.ROLL;
+  TR7W=S.W; TR7=TR7W[0]; TR7PW=TR7W; BIKEWH=S.WH; SKIDF=S.SK; SPIN=S.SPIN; RIDER_ROLL=S.RR; ROLL=S.ROLL;
   HERO=null; DIGI=null; for(const k in ENDCAR) delete ENDCAR[k];
   try{ localStorage.setItem('apex-bike',String(i)); }catch(e){} }
 const SEL_HERO={};

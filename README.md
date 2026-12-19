@@ -10,12 +10,12 @@ A retro pseudo-3D motorbike racer built from Wedge Runner. It runs in the browse
 
 - Five original stages: Harbour Dawn, Tulip Fields, Volcano Isle, Rainforest (rain) and Aurora Night.
 - Four bikes, each with its own handling:
-  - **Street Racer**: fastest on tarmac, sharp handling.
-  - **Scrambler**: quick off the line, laughs at grass, easy wheelies, small turbo.
-  - **Chopper**: heavy and stable, slow to accelerate, big nitro kick.
+  - **Street Racer**: fastest on tarmac, sharp handling, good brakes.
+  - **Scrambler**: quick off the line, laughs at grass, easy wheelies.
+  - **Chopper**: heavy, stable and tough, slow to accelerate, weakest brakes.
   - **Super T**: the all-rounder, a black scrambler ridden by the man in the tan suit.
 - Wheelies score points when you land them, but hold one at the top too long and you loop out.
-- Turbo with a heat gauge. Overheat it and it cuts out for three seconds.
+- Brake too hard at high speed and the back wheel locks: the tail steps out and smokes, and braking gets worse. Brake in shorter dabs.
 - New FM-synth soundtrack with per-stage variations.
 
 ## Controls
@@ -24,7 +24,6 @@ A retro pseudo-3D motorbike racer built from Wedge Runner. It runs in the browse
 | --- | --- | --- |
 | Steer / throttle / brake | Arrows or WASD | Stick and buttons |
 | Wheelie | X | LB or X |
-| Turbo | Z | RB or Y |
 | Start | Enter | |
 | Scanlines / music / pause / fullscreen | C / M / P / F | |
 

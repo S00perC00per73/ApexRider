@@ -257,3 +257,36 @@ s=open(OUT).read()
 rep("function drawBackground(offset,horizon){ const s=segOf(G.pos+playerZ); drawBG1(s.bi,offset,horizon);",
     "function drawBackground(offset,horizon){ const s=segOf(G.pos+playerZ);\n  // the sky picture is H tall and hangs from the horizon; over a crest the horizon drops below mid-screen, so paint the top colour first\n  // (otherwise the top strip keeps the last frame: with horizon tilt on it showed black with a ghost of the TIME digits)\n  R(ctx,0,0,W,H,STAGES[s.bi].th.sky[0]); drawBG1(s.bi,offset,horizon);")
 open(OUT,'w').write(s); print('part12 ok')
+# ---- part 13: turbo removed (Steve); brake too hard at speed and the back wheel locks and steps out
+s=open(OUT).read()
+rep("leaning into bends, pulling wheelies and using turbo to be","leaning into bends, pulling wheelies and braking hard enough to lock the back wheel to be")
+rep("#tw::after{content:'WHEELIE'}#tt::after{content:'TURBO'}","#tw::after{content:'WHEELIE'}#tt{display:none!important}")
+rep(" &middot; X wheelie &middot; Z turbo &middot;"," &middot; X wheelie &middot;")
+rep("ctext('ARROWS RIDE - X WHEELIE - Z TURBO',","ctext('ARROWS RIDE - X WHEELIE',")
+rep("text(ctx,'X WHEELIE  Z TURBO',10,H-14,'#e8e0ff',1);","text(ctx,'X WHEELIE',10,H-14,'#e8e0ff',1);")
+rep("const KEYS={KeyX:'wheelie',KeyZ:'turbo',","const KEYS={KeyX:'wheelie',")
+rep("I.padTurbo=!!(p.buttons[5]?.pressed||p.buttons[3]?.pressed);","I.padTurbo=false;")
+rep("let TR7W, TR7, TR7PW, BIKEWH;","let TR7W, TR7, TR7PW, BIKEWH, SKIDF;")
+# HUD: the turbo heat gauge goes; a REAR LOCKED warning flashes while skidding
+a=s.index("  // turbo heat gauge and wheelie timer"); b=s.index("  if((G.wheelie||0)>0.1&&G.state==='play')",a)
+s=s[:a]+"  // rear wheel locked warning and wheelie timer\n  if((G.skid||0)>0.3&&G.state==='play'&&(performance.now()/140|0)%2) text(ctx,'REAR LOCKED',6*P,H-44*P,'#ff5040',2*P);\n"+s[b:]
+rep("else if((I.turbo||I.padTurbo)&&up&&sp>0.85){","else if(false){")
+rep("G.speed=clamp(G.speed,0,maxSpeed*CUR.turbo);","G.speed=clamp(G.speed,0,maxSpeed*CUR.top*1.02);")
+# skid physics
+rep("    if(G.spin>0&&up) for(let k=0;k<2;k++) G.smoke.push(",
+"""    // REAR WHEEL LOCK: hold the brake hard above ~60% speed and the back wheel locks; the tail steps out, braking gets worse,
+    // and if you keep it locked too long at speed you lose the rear and go down. Brake in shorter dabs to avoid it.
+    { const locked=(G.skid||0)>0, hard=brk>0.6&&sp>(locked?0.3:0.62)&&!((G.wheelie||0)>0.1); G.lockT=hard?(G.lockT||0)+dt:0;
+      if(G.lockT>0.18*CUR.brakes){ if(!((G.skid||0)>0)){ G.skidSide=G.steer||(Math.random()<0.5?-1:1); G.skidT=0; sfx('screech',0.7); } G.skid=Math.min(1,(G.skid||0)+dt*3.2); }
+      else G.skid=Math.max(0,(G.skid||0)-dt*2.4);
+      if(G.skid>0){ G.skidT+=dt; G.speed-=breaking*brk*dt*0.4*G.skid; G.x+=G.skidSide*G.skid*dx*0.22*(1+0.6*Math.sin(G.skidT*8)); G.score=Math.max(0,G.score);
+        if(Math.random()<0.8*G.skid) G.smoke.push({x:(Math.random()-0.5)*20-G.skidSide*G.skid*14,y:0,r:6+Math.random()*7,a:0.5,vx:(Math.random()-0.5)*40-G.skidSide*30,vy:-15-Math.random()*25});
+        if(G.skid>=1&&sp>0.5&&G.skidT>0.75*CUR.brakes){ G.skid=0; G.lockT=0; startWreck('spin',G.skidSide); G.msg='LOST THE REAR!'; G.msgCol=r=>['#ffe0e0','#ffa0a0','#ff6060','#ff3030','#e01010','#c00000'][r]; G.msgT=1.6; G.sub=''; } } }
+    if(G.spin>0&&up) for(let k=0;k<2;k++) G.smoke.push(""")
+rep("const RESET_BIKE=()=>{ G.wheelie=0;","const RESET_BIKE=()=>{ G.skid=0; G.lockT=0; G.wheelie=0;")
+rep("function startWreck(type,dir){ G.wheelie=0;","function startWreck(type,dir){ G.skid=0; G.lockT=0; G.wheelie=0;")
+# skid sound: locked rear squeals
+rep("const skid=G.wreck&&G.wreck.type==='spin'?0:","const skid=G.wreck&&G.wreck.type==='spin'?0:(G.state==='play'&&(G.skid||0)>0.05)?0.06+0.12*G.skid:")
+# skid sprite: tail swung out, fishtailing between two amounts
+rep("img=wh>0.08?BIKEWH[","img=(G.skid||0)>0.25&&SKIDF?SKIDF[G.skidSide>0?1:0][(G.skid>0.75&&Math.sin(G.skidT*8)>-0.3)?1:0]:wh>0.08?BIKEWH[")
+open(OUT,'w').write(s); print('part13 ok')
