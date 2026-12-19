@@ -1,4 +1,5 @@
 let SSB=2;
+let LEAN_YAW=0.55;
 // ---------- motorbikes: a race-replica sport bike with its rider, built from the same flat-shaded parts ----------
 // Bike space: x right, y up, z forward (metres). Rear contact patch at z=-0.7, front at z=+0.72.
 const BIKE_RZ=-0.7, BIKE_FZ=0.72;
@@ -81,7 +82,7 @@ const BIKE_WHEELIE=[0.2,0.4,0.6,0.8];
 const PLAYER_BIKE={paint:'#f4f4f8',paint2:'#e02424',paint3:'#1c3ca8',suit:'#f4f4f8',suit2:'#e02424',helmet:'#f4f4f8',helmet2:'#e02424',plate:'APX 1'};
 function renderBike(o,lean,pitch,yaw,f,extra){ return C3.render(poseBike(bikeModel(o),lean,pitch),yaw,Object.assign({f,sw:0.34,sl:0.62,shadow:0.45,ss:SSB,ao:1,outline:'rgba(14,10,24,0.8)'},extra||{})); }
 // player frames: BIKEW[phase][lean], wheelies BIKEWH[pitch][lean -1,0,1]
-const BIKESET=(B=PLAYER_BIKE)=>[0,1/3,2/3].map(p=>{ C3.Model.setWheelPhase(p,1.7,40); const r=BIKE_LEANS.map(l=>renderBike(B,l,0,l*0.12,BIKEF,{hi:1})); C3.Model.setWheelPhase(0); return r; });
+const BIKESET=(B=PLAYER_BIKE)=>[0,1/3,2/3].map(p=>{ C3.Model.setWheelPhase(p,1.7,40); const r=BIKE_LEANS.map(l=>renderBike(B,l,0,l*LEAN_YAW,BIKEF,{hi:1})); C3.Model.setWheelPhase(0); return r; });
 // wheelie frames: 5 steering positions, straight ahead in the middle; the bike leans and turns only as you steer
 const BIKEWHSET=(B=PLAYER_BIKE)=>BIKE_WHEELIE.map(p=>[-0.3,-0.15,0,0.15,0.3].map(l=>renderBike(Object.assign({upright:p},B),l,p,l*0.9,BIKEF,{hi:1})));
 // rival riders: same bike in other team colours
